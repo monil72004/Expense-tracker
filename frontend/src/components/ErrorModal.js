@@ -1,37 +1,21 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 function ErrorModal({ message, onClose }) {
-  useEffect(() => {
-    const modal = new window.bootstrap.Modal(document.getElementById('errorModal'));
-    modal.show();
-
-    const handleHidden = () => {
-      onClose();
-    };
-
-    const modalElement = document.getElementById('errorModal');
-    modalElement.addEventListener('hidden.bs.modal', handleHidden);
-
-    return () => {
-      modalElement.removeEventListener('hidden.bs.modal', handleHidden);
-    };
-  }, [onClose]);
-
   return (
-    <div className="modal fade" id="errorModal" tabIndex="-1" aria-hidden="true">
-      <div className="modal-dialog">
-        <div className="modal-content">
-          <div className="modal-header bg-danger text-white">
-            <h5 className="modal-title">Error</h5>
-            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          <div style={{
+            width: 36, height: 36, borderRadius: 8,
+            background: '#fee2e2', color: '#dc2626',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18
+          }}>
+            <i className="ri-error-warning-line"></i>
           </div>
-          <div className="modal-body">
-            <p>{message}</p>
-          </div>
-          <div className="modal-footer">
-            <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          </div>
+          <h2 className="modal-title" style={{ marginBottom: 0 }}>Something went wrong</h2>
         </div>
+        <p className="modal-message">{message}</p>
+        <button className="modal-close-btn" onClick={onClose}>Dismiss</button>
       </div>
     </div>
   );

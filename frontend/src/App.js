@@ -6,13 +6,7 @@ import ExpenseList from './components/ExpenseList';
 import IncomeList from './components/IncomeList';
 import ErrorModal from './components/ErrorModal';
 
-/**
- * Main App component for Expense Tracker.
- * Manages state for expenses, incomes, totals, balance, and error messages.
- * Handles API calls to backend for CRUD operations.
- */
 function App() {
-  // State variables for transactions and UI
   const [expenses, setExpenses] = useState([]);
   const [incomes, setIncomes] = useState([]);
   const [totalExpense, setTotalExpense] = useState(0);
@@ -20,31 +14,24 @@ function App() {
   const [balance, setBalance] = useState(0);
   const [error, setError] = useState(null);
 
-  // Fetch all transactions from backend API
   const fetchTransactions = async () => {
     try {
       const response = await fetch('/api/transactions');
       const data = await response.json();
       setExpenses(data.expenses);
       setIncomes(data.incomes);
-
-      // Calculate totals and balance
       const expenseSum = data.expenses.reduce((sum, item) => sum + item.amount, 0);
-      const incomeSum = data.incomes.reduce((sum, item) => sum + item.amount, 0);
+      const incomeSum  = data.incomes.reduce((sum, item) => sum + item.amount, 0);
       setTotalExpense(expenseSum);
       setTotalIncome(incomeSum);
       setBalance(incomeSum - expenseSum);
     } catch (err) {
-      setError('Failed to fetch transactions');
+      setError('Failed to fetch transactions. Is the server running?');
     }
   };
 
-  // Load transactions on component mount
-  useEffect(() => {
-    fetchTransactions();
-  }, []);
+  useEffect(() => { fetchTransactions(); }, []);
 
-  // Helper function to handle API requests with error handling
   const apiRequest = async (url, options, errorMessage) => {
     try {
       const response = await fetch(url, options);
@@ -58,81 +45,57 @@ function App() {
     }
   };
 
-  // Handlers for CRUD operations
-  const handleAddExpense = (expense) => {
-    apiRequest('/api/transactions/expense', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(expense),
-    }, 'Failed to add expense');
-  };
-
-  const handleAddIncome = (income) => {
-    apiRequest('/api/transactions/income', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(income),
-    }, 'Failed to add income');
-  };
-
-  const handleDeleteExpense = (id) => {
-    apiRequest(`/api/transactions/expense/${id}`, { method: 'DELETE' }, 'Failed to delete expense');
-  };
-
-  const handleDeleteIncome = (id) => {
-    apiRequest(`/api/transactions/income/${id}`, { method: 'DELETE' }, 'Failed to delete income');
-  };
-
-  const handleUpdateExpense = (id, updatedExpense) => {
-    apiRequest(`/api/transactions/expense/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedExpense),
-    }, 'Failed to update expense');
-  };
-
-  const handleUpdateIncome = (id, updatedIncome) => {
-    apiRequest(`/api/transactions/income/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedIncome),
-    }, 'Failed to update income');
-  };
-
-  // Close error modal
-  const closeErrorModal = () => {
-    setError(null);
-  };
+  const handleAddExpense    = (e) => apiRequest('/api/transactions/expense',    { method: 'POST',   headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) }, 'Failed to add expense');
+  const handleAddIncome     = (i) => apiRequest('/api/transactions/income',     { method: 'POST',   headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(i) }, 'Failed to add income');
+  const handleDeleteExpense = (id) => apiRequest(`/api/transactions/expense/${id}`, { method: 'DELETE' }, 'Failed to delete expense');
+  const handleDeleteIncome  = (id) => apiRequest(`/api/transactions/income/${id}`,  { method: 'DELETE' }, 'Failed to delete income');
+  const handleUpdateExpense = (id, u) => apiRequest(`/api/transactions/expense/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(u) }, 'Failed to update expense');
+  const handleUpdateIncome  = (id, u) => apiRequest(`/api/transactions/income/${id}`,  { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(u) }, 'Failed to update income');
 
   return (
-    <div className="container mt-5">
-      <h1 className="text-center mb-4"><i className="ri-money-dollar-circle-line"></i> Expense Tracker</h1>
-      <BalanceSummary totalIncome={totalIncome} totalExpense={totalExpense} balance={balance} />
-      <div className="row">
-        <div className="col-md-6">
-          <AddExpenseForm onAddExpense={handleAddExpense} />
+    <div className="app-wrapper">
+
+      {/* ── TOP BAR ── */}
+      <header className="topbar">
+        <div className="topbar-brand">
+          <div className="topbar-brand-icon">
+            <i className="ri-coin-line"></i>
+          </div>
+          <div>
+            <h1>Expense Tracker</h1>
+            <span className="topbar-subtitle">Manage your finances</span>
+          </div>
         </div>
-        <div className="col-md-6">
-          <AddIncomeForm onAddIncome={handleAddIncome} />
-        </div>
+      </header>
+
+      {/* ── BALANCE SUMMARY ── */}
+      <BalanceSummary
+        totalIncome={totalIncome}
+        totalExpense={totalExpense}
+        balance={balance}
+      />
+
+      {/* ── ADD TRANSACTION FORMS ── */}
+      <div className="main-grid">
+        <AddIncomeForm  onAddIncome={handleAddIncome} />
+        <AddExpenseForm onAddExpense={handleAddExpense} />
       </div>
-      <div className="row">
-        <div className="col-md-6">
-          <ExpenseList
-            expenses={expenses}
-            onDeleteExpense={handleDeleteExpense}
-            onUpdateExpense={handleUpdateExpense}
-          />
-        </div>
-        <div className="col-md-6">
-          <IncomeList
-            incomes={incomes}
-            onDeleteIncome={handleDeleteIncome}
-            onUpdateIncome={handleUpdateIncome}
-          />
-        </div>
+
+      {/* ── TRANSACTION LISTS ── */}
+      <div className="list-grid">
+        <IncomeList
+          incomes={incomes}
+          onDeleteIncome={handleDeleteIncome}
+          onUpdateIncome={handleUpdateIncome}
+        />
+        <ExpenseList
+          expenses={expenses}
+          onDeleteExpense={handleDeleteExpense}
+          onUpdateExpense={handleUpdateExpense}
+        />
       </div>
-      {error && <ErrorModal message={error} onClose={closeErrorModal} />}
+
+      {error && <ErrorModal message={error} onClose={() => setError(null)} />}
     </div>
   );
 }

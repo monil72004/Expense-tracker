@@ -1,98 +1,124 @@
 import React, { useState } from 'react';
 
-function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
-  const [editId, setEditId] = useState(null);
-  const [editAmount, setEditAmount] = useState('');
-  const [editDescription, setEditDescription] = useState('');
-  const [editCategory, setEditCategory] = useState('');
+const CATEGORY_ICONS = {
+  Food:           'ri-restaurant-2-line',
+  Transportation: 'ri-car-line',
+  Utilities:      'ri-lightbulb-flash-line',
+  Entertainment:  'ri-film-line',
+  Other:          'ri-more-2-line',
+};
 
-  const startEdit = (expense) => {
-    setEditId(expense._id);
-    setEditAmount(expense.amount);
-    setEditDescription(expense.description);
-    setEditCategory(expense.category);
+function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }) {
+  const [editId, setEditId]               = useState(null);
+  const [editAmount, setEditAmount]       = useState('');
+  const [editDesc, setEditDesc]           = useState('');
+  const [editCategory, setEditCategory]   = useState('');
+
+  const startEdit = (item) => {
+    setEditId(item._id);
+    setEditAmount(item.amount);
+    setEditDesc(item.description);
+    setEditCategory(item.category);
   };
 
   const cancelEdit = () => {
     setEditId(null);
     setEditAmount('');
-    setEditDescription('');
+    setEditDesc('');
     setEditCategory('');
   };
 
   const saveEdit = () => {
     onUpdateExpense(editId, {
       amount: parseFloat(editAmount),
-      description: editDescription,
+      description: editDesc,
       category: editCategory,
     });
     cancelEdit();
   };
 
   return (
-    <div>
-      <h3><i className="ri-arrow-right-circle-line"></i> Recent Expenses</h3>
-      <div className="list-group">
-        {expenses.map((expense) => (
-          <div key={expense._id} className="list-group-item">
-            {editId === expense._id ? (
-              <div>
-                <input
-                  type="number"
-                  step="0.01"
-                  className="form-control mb-2"
-                  value={editAmount}
-                  onChange={(e) => setEditAmount(e.target.value)}
-                />
-                <input
-                  type="text"
-                  className="form-control mb-2"
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                />
-                <select
-                  className="form-control mb-2"
-                  value={editCategory}
-                  onChange={(e) => setEditCategory(e.target.value)}
-                >
-                  <option value="Food">Food</option>
-                  <option value="Transportation">Transportation</option>
-                  <option value="Utilities">Utilities</option>
-                  <option value="Entertainment">Entertainment</option>
-                  <option value="Other">Other</option>
-                </select>
-                <button className="btn btn-primary btn-sm me-2" onClick={saveEdit}>Save</button>
-                <button className="btn btn-secondary btn-sm" onClick={cancelEdit}>Cancel</button>
-              </div>
-            ) : (
-              <div className="d-flex justify-content-between align-items-center">
-                <div>
-                  <h5 className="mb-1">₹{expense.amount.toFixed(2)}</h5>
-                  <p className="mb-1">{expense.description}</p>
-                  <small>Category: {expense.category}</small><br />
-                  <small>Date: {new Date(expense.date).toLocaleString()}</small>
-                </div>
-                <div>
-                  <div className="btn-group">
-                    <button className="btn btn-sm btn-warning" onClick={() => startEdit(expense)}>
-                      <i className="ri-edit-line"></i> Edit
-                    </button>
-                    <button
-                      className="btn btn-sm btn-danger"
-                      onClick={() => {
-                        if (window.confirm('Are you sure?')) {
-                          onDeleteExpense(expense._id);
-                        }
-                      }}
-                    >
-                      <i className="ri-delete-bin-line"></i> Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+    <div className="panel">
+      <div className="panel-header">
+        <div className="panel-header-icon expense">
+          <i className="ri-arrow-down-circle-line"></i>
+        </div>
+        <span className="panel-title">Expenses</span>
+      </div>
+      <div className="panel-body">
+        {expenses.length === 0 ? (
+          <div className="tx-empty">
+            <i className="ri-inbox-line" style={{ fontSize: 28, display: 'block', marginBottom: 8 }}></i>
+            No expenses recorded yet
           </div>
-        ))}
+        ) : (
+          <ul className="tx-list">
+            {expenses.map((item) => (
+              <li key={item._id} className="tx-item">
+                {editId === item._id ? (
+                  <div className="inline-edit">
+                    <input
+                      type="number"
+                      className="form-control"
+                      value={editAmount}
+                      onChange={(e) => setEditAmount(e.target.value)}
+                      placeholder="Amount"
+                    />
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      placeholder="Description"
+                    />
+                    <select
+                      className="form-control"
+                      value={editCategory}
+                      onChange={(e) => setEditCategory(e.target.value)}
+                    >
+                      <option value="Food">Food</option>
+                      <option value="Transportation">Transportation</option>
+                      <option value="Utilities">Utilities</option>
+                      <option value="Entertainment">Entertainment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <div className="inline-edit-actions">
+                      <button className="btn-save" onClick={saveEdit}>Save</button>
+                      <button className="btn-cancel" onClick={cancelEdit}>Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="tx-icon expense">
+                      <i className={CATEGORY_ICONS[item.category] || 'ri-shopping-bag-line'}></i>
+                    </div>
+                    <div className="tx-info">
+                      <div className="tx-desc">{item.description}</div>
+                      <div className="tx-meta">
+                        {item.category} &middot; {new Date(item.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </div>
+                    </div>
+                    <div className="tx-amount expense">
+                      -₹{item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </div>
+                    <div className="tx-actions">
+                      <button className="btn-icon" title="Edit" onClick={() => startEdit(item)}>
+                        <i className="ri-pencil-line"></i>
+                      </button>
+                      <button
+                        className="btn-icon danger"
+                        title="Delete"
+                        onClick={() => window.confirm('Delete this expense entry?') && onDeleteExpense(item._id)}
+                      >
+                        <i className="ri-delete-bin-line"></i>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

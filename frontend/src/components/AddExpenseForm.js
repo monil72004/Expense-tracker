@@ -1,57 +1,56 @@
 import React, { useState } from 'react';
 
 function AddExpenseForm({ onAddExpense }) {
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount]           = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('Food');
+  const [category, setCategory]       = useState('Food');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onAddExpense({
-      amount: parseFloat(amount),
-      description,
-      category,
-    });
+    onAddExpense({ amount: parseFloat(amount), description, category });
     setAmount('');
     setDescription('');
     setCategory('Food');
   };
 
   return (
-    <div className="card mb-4">
-      <div className="card-header">
-        <h4>Add Expense</h4>
+    <div className="panel">
+      <div className="panel-header">
+        <div className="panel-header-icon expense">
+          <i className="ri-subtract-line"></i>
+        </div>
+        <span className="panel-title">Add Expense</span>
       </div>
-      <div className="card-body">
+      <div className="panel-body">
         <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label htmlFor="amount" className="form-label">Amount</label>
+          <div className="form-field">
+            <label className="form-label">Amount (₹)</label>
             <input
               type="number"
               step="0.01"
+              min="0"
               className="form-control"
-              id="amount"
+              placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
             />
           </div>
-          <div className="mb-3">
-            <label htmlFor="description" className="form-label">Description</label>
+          <div className="form-field">
+            <label className="form-label">Description</label>
             <input
               type="text"
               className="form-control"
-              id="description"
+              placeholder="e.g. Grocery shopping"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
             />
           </div>
-          <div className="mb-3">
-            <label htmlFor="category" className="form-label">Category</label>
+          <div className="form-field">
+            <label className="form-label">Category</label>
             <select
               className="form-control"
-              id="category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               required
@@ -63,7 +62,9 @@ function AddExpenseForm({ onAddExpense }) {
               <option value="Other">Other</option>
             </select>
           </div>
-          <button type="submit" className="btn btn-primary">Add Expense</button>
+          <button type="submit" className="btn btn-expense">
+            <i className="ri-subtract-fill"></i> Add Expense
+          </button>
         </form>
       </div>
     </div>
